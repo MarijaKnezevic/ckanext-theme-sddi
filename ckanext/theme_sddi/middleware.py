@@ -1,4 +1,3 @@
-import cgi
 import logging
 import json
 import re
@@ -33,20 +32,20 @@ def _optional_resource_finish():
     if request.method != 'POST':
         return
     match = _RESOURCE_NEW_RE.match(request.path)
-    log.warning('SDDI resource/new check: method=%s path=%s match=%s', request.method, request.path, match)
     if not match:
         return
     save_action = request.form.get('save')
-    log.warning('SDDI resource/new: save_action=%s form_keys=%s files=%s', save_action, list(request.form.keys()), list(request.files.keys()))
+    log.debug('SDDI resource/new: save_action=%s form_keys=%s files=%s', save_action, list(request.form.keys()), list(request.files.keys()))
     if save_action in ('go-dataset', 'go-dataset-complete'):
         return
 
+    # Flask puts uploaded files in request.files, so form values are strings
     _skip = {'save', 'id', 'resource_type', '_csrf_token'}
     data_provided = any(
-        (v or isinstance(v, cgi.FieldStorage)) and k not in _skip
+        v and k not in _skip
         for k, v in request.form.items()
     ) or any(f.filename for f in request.files.values())
-    log.warning('SDDI resource/new: data_provided=%s', data_provided)
+    log.debug('SDDI resource/new: data_provided=%s', data_provided)
     if data_provided:
         return
 
@@ -69,7 +68,7 @@ def _optional_resource_finish():
             dict(pkg, state='active'),
         )
         url = tk.h.url_for('{}.read'.format(pkg_type), id=dataset_id)
-        log.warning('SDDI resource/new: redirecting to %s', url)
+        log.debug('SDDI resource/new: redirecting to %s', url)
         return redirect(url)
     except Exception as e:
         log.warning('SDDI resource/new: exception %s', e, exc_info=True)

@@ -22,7 +22,7 @@ e.g.
     data-module="spatial-form"
     data-input_id="{{ input_id }}"
     data-extent="{{ extent }}" 
-    data-module-site_url="{{ h.dump_json(h.url('/', locale='default', qualified=true)) }}" 
+    data-module-site_url="{{ h.dump_json(h.url_for('/', locale='default', qualified=true)) }}" 
     data-module-map_config="{{ h.dump_json(map_config) }}">
     <div id="dataset-map-container"></div>
     <div id="dataset-map-attribution">

@@ -16,8 +16,8 @@
 
 {% block description %}
     {{ super() }}
-    {% if c.group_dict %} 
+    {% if group %}
         <hr>
-        {% snippet 'group/snippets/group_tree_info.html', top_nodes=[h.group_tree_section_g(id_=c.group_dict.id, type_=c.group_dict.type)], use_shortnames=True %}
+        {% snippet 'group/snippets/group_tree_info.html', top_nodes=[h.group_tree_section_g(id_=group.id, type_=group.type)], use_shortnames=True %}
     {% endif %}
 {% endblock %}

@@ -2,6 +2,7 @@ import os
 import json
 import copy
 import requests
+import sqlalchemy as sa
 
 import ckan.model as model
 from ckan.plugins import toolkit as tk
@@ -56,7 +57,7 @@ def group_tree_crumbs(id_):
         {
             "crumbname": tree_node.get("shortname") or tree_node.get("title"),
             "id": id_,
-            "url": tk.url_for(controller="group", action="read", id=id_),
+            "url": tk.url_for("group.read", id=id_),
         }
     ]
     if tree_node["groups"]:
@@ -167,12 +168,19 @@ def get_init_data():
 
 
 def get_names_in_main_category():
+    # SQLAlchemy 2.0 (CKAN 2.11+) needs text() for raw SQL
     session = model.Session
-    query = session.execute("SELECT id from \"group\" where name='main-categories'")
+    query = session.execute(
+        sa.text("SELECT id from \"group\" where name='main-categories'")
+    )
     result = query.scalar()
 
     query = session.execute(
-        f'select name from "group" INNER JOIN member on "group".id=member.group_id where member.table_id=\'{result}\''
+        sa.text(
+            'select name from "group" INNER JOIN member '
+            'on "group".id=member.group_id where member.table_id=:table_id'
+        ),
+        {"table_id": result},
     )
     resultproxy = query.fetchall()
 
@@ -221,7 +229,30 @@ def is_spatial_enabled():
 
 
 def restricted_get_user_id():
-    return tk.g.user
+    if tk.current_user.is_anonymous:
+        return ''
+    return tk.current_user.name
+
+
+def sddi_uploads_enabled(object_type):
+    """h.uploads_enabled for CKAN 2.11 and 2.12.
+
+    CKAN 2.12 expects the upload type (admin, group, user, resource) and logs
+    a deprecation warning without it; CKAN 2.11 does not accept it. If no
+    CKAN 2.12 file storage is configured for the type, CKAN still uploads to
+    ckan.storage_path, so the legacy check (storage path or an IUploader
+    plugin) also enables uploads.
+    """
+    try:
+        enabled = tk.h.uploads_enabled(object_type)
+    except TypeError:  # CKAN 2.11
+        enabled = False
+    if enabled:
+        return True
+    if tk.config.get("ckan.storage_path"):
+        return True
+    import ckan.plugins as plugins
+    return any(True for _ in plugins.PluginImplementations(plugins.IUploader))
 
 
 def sddi_get_organizations(field=None):

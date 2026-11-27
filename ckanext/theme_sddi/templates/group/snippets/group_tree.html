@@ -23,7 +23,7 @@ Example:
       {% if node.highlighted %}
         <strong>
       {% endif %}
-      {% link_for node.title, controller='group', action='read', id=node.name %}
+      {% link_for node.title, 'group.read', id=node.name %}
       
       {% if node.highlighted %}
         </strong>
@@ -39,7 +39,7 @@ Example:
 
 
 {% set type = group.type or 'group' %}
-{% set url = h.url_for(type ~ '_read', action='', id=group.name) %}
+{% set url = h.url_for(type ~ '.read', id=group.name) %}
 {% block item %}
 <li class="media-item">
   {% block item_inner %}

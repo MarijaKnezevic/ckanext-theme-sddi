@@ -15,9 +15,12 @@ from logging import getLogger
 log = getLogger(__name__)
 
 render = tk.render
+_ = tk._
 
 
-def restricted_get_username_from_context():
+def restricted_get_username_from_context(context=None):
+    # ``context`` is accepted for callers that pass it; the user comes from
+    # the request (flask-login) on CKAN 2.10+.
     if tk.current_user.is_anonymous:
         return None
     else:
@@ -141,7 +144,7 @@ def restricted_mail_allowed_user(user_id, resource):
 
 def restricted_allowed_user_mail_body(user, resource):
     resource_link = tk.url_for(
-        controller='dataset_resource', action='read',
+        'resource.read',
         id=resource.get('package_id'), resource_id=resource.get('id'))
 
     extra_vars = {

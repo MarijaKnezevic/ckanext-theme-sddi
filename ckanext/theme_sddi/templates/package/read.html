@@ -4,7 +4,7 @@
   {% block package_description %}
   {% block package_markers %}
 
-      {% snippet 'package/snippets/markers.html' %}
+      {% snippet 'package/snippets/markers.html', pkg=pkg %}
     {% endblock %}
     {% if pkg.private %}
       <span class="dataset-private label label-inverse pull-top">

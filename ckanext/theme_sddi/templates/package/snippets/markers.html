@@ -102,7 +102,7 @@
     </style>
     </head>
 
-{% set pkg = g.pkg_dict %}
+{% set pkg = pkg or g.pkg_dict %}
 {% set main_categories = h.get_selected_group(pkg.groups, 'main-categories') %}
 
 {% set _colors = {

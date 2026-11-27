@@ -216,8 +216,9 @@ Compatibility with core CKAN versions:
 
 | CKAN version    | Compatible?   |
 | --------------- | ------------- |
-| 2.10            | yes    |
-| 2.11            | not yet    |
+| 2.10            | not tested    |
+| 2.11            | yes    |
+| 2.12            | yes    |
 
 ## Installation
 
@@ -251,7 +252,7 @@ do:
 
     git clone https://github.com/Chair of Geoinformatics, Technical University of Munich/ckanext-theme-sddi.git
     cd ckanext-theme-sddi
-    python setup.py develop
+    pip install -e .
     pip install -r dev-requirements.txt
 
 

@@ -77,7 +77,7 @@ def user_create(original_action, context, data_dict):
                     "id": group,
                 },
             )
-        except logic.NotFound:
+        except tk.ObjectNotFound:
             return user
 
         tk.get_action("group_member_create")(
@@ -161,9 +161,10 @@ def restricted_user_create_and_notify(context, data_dict):
 def resource_view_list(original_action, context, data_dict):
     model = context["model"]
     id = _get_or_bust(data_dict, "id")
-    resource = model.Resource.get(id).as_dict()
-    if not resource:
+    resource_obj = model.Resource.get(id)
+    if not resource_obj:
         raise tk.ObjectNotFound
+    resource = resource_obj.as_dict()
     try:
         tk.check_access(
             "resource_view_list",
@@ -187,7 +188,7 @@ def resource_search(original_action, context, data_dict):
             # restricted_resource_search_result[key] = \
             #     _restricted_resource_list_url(context, value)
             restricted_resource_search_result[key] = _resource_list_hide_fields(
-                context, value
+                value
             )
         else:
             restricted_resource_search_result[key] = value
@@ -241,7 +242,10 @@ def _resource_list_hide_fields(resource_list):
                 restricted_resources_list.append(restricted_res)
                 continue
 
-            context = {"user": tk.g.user, "model": model}
+            context = {
+                "user": logic.restricted_get_username_from_context() or "",
+                "model": model,
+            }
             package_id = resource.get("package_id")
 
             # Skip processing if no package_id is found
@@ -253,7 +257,7 @@ def _resource_list_hide_fields(resource_list):
                 is_authorized = authz.is_authorized(
                     "package_update", context, {"id": package_id}
                 ).get("success", False)
-            except logic.NotFound:
+            except tk.ObjectNotFound:
                 # If package not found, treat as unauthorized
                 is_authorized = False
 

@@ -1,5 +1,5 @@
 spatial_form_js:
-  filter: rjsmin
+  filters: rjsmin
   extra:
     preload:
       - base/main

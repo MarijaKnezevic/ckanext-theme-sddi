@@ -82,7 +82,6 @@ def _create_distribution_placeholders(context, pkg_dict):
 
 
 class ThemeSddiPlugin(plugins.SingletonPlugin, DefaultTranslation):
-    plugins.implements(plugins.IConfigurer)
     plugins.implements(plugins.IConfigurer, inherit=True)
     plugins.implements(plugins.IActions, inherit=True)
     plugins.implements(plugins.IAuthFunctions, inherit=True)
@@ -151,6 +150,7 @@ class ThemeSddiPlugin(plugins.SingletonPlugin, DefaultTranslation):
             "restricted_get_user_id": h.restricted_get_user_id,
             "render_markdown": h.render_markdown,
             "sddi_get_organizations": h.sddi_get_organizations,
+            "sddi_uploads_enabled": h.sddi_uploads_enabled,
         }
 
     # IClick
@@ -183,7 +183,8 @@ class ThemeSddiPlugin(plugins.SingletonPlugin, DefaultTranslation):
         for group in groups:
             group_dict = tk.get_action("group_show")({}, {"id": group})
             groups_data = group_dict.get("groups", [])
-            if groups_data[0]["name"] == "main-categories":
+            # Groups without a parent group count as topics
+            if groups_data and groups_data[0]["name"] == "main-categories":
                 pkg_dict["main"] = group_dict.get("display_name")
             else:
                 topic_names.append(group_dict.get("display_name"))

@@ -25,8 +25,23 @@ For releases `< 1.0.0` minor version steps may indicate breaking changes too.
 ### Changed
 - Resources are now optional when creating a catalog entry — clicking **Finish** without adding a resource redirects directly to the dataset page
 - Registered `IResourceController` so resource update hooks fire correctly for email notifications
+- Support for CKAN 2.12, while keeping CKAN 2.11 support; Python 3.9+ (`python_requires`, classifiers 3.9–3.12)
+- Templates use Flask endpoint names (`'group.read'`, `'group.index'`, `'group.delete'`, `'dataset.read'`) instead of Pylons-style `controller=`/`action=` arguments, and no longer use the removed `c` object
+- Upload buttons use the new `sddi_uploads_enabled(object_type)` helper, which avoids the `h.uploads_enabled must be called with object_type` warning on CKAN 2.12
+- The "SDDI resource/new" request checks are logged at debug level instead of as warnings on every POST
+- The group page shows the group hierarchy below the description (it read `c.group_dict`, which is no longer set)
 
 ### Fixed
+- Homepage featured groups/organizations failed on SQLAlchemy 2.0 (CKAN 2.11+): raw SQL is now wrapped in `text()` and uses a bind parameter
+- The "Request Access" page failed with a template syntax error (missing quote in the breadcrumb link)
+- Group tree links used the non-existent `group_read` endpoint
+- The "access granted" email was never sent: `_()` was undefined and the resource link used Pylons-style arguments
+- `resource_search` failed with a `TypeError`; `resource_view_list` failed with `AttributeError` for unknown resources
+- User registration could fail with `AttributeError` (`logic.NotFound` does not exist in this extension) when a group lookup failed
+- Indexing a dataset failed with `IndexError` when one of its groups has no parent group
+- Removed the `cgi` import (deprecated, removed in Python 3.13)
+- The JavaScript bundle was not minified: `webassets.yaml` used `filter:` instead of `filters:`
+- Removed template-boilerplate tests that failed on every CKAN version; added tests for the plugin, helpers and restricted access logic
 - Removed deprecated `h.popular` helper call from resource template that caused a crash when a restricted resource was rendered
 - Composite repeating display crash when `form_blanks` is not defined
 - Composite repeating display: each subfield now shown on its own line
