@@ -49,7 +49,7 @@ For releases `< 1.0.0` minor version steps may indicate breaking changes too.
 - User registration could fail with `AttributeError` (`logic.NotFound` does not exist in this extension) when a group lookup failed
 - Indexing a dataset failed with `IndexError` when one of its groups has no parent group
 - Removed the `cgi` import (deprecated, removed in Python 3.13)
-- The JavaScript bundle was not minified: `webassets.yaml` used `filter:` instead of `filters:`
+- The JavaScript bundle was not minified: `webassets.yaml` used `filter:` instead of `filters:`. The `spatial_form_js` bundle now also has an `output:` file, which webassets needs once the filter runs (without it, every new/edit dataset form returned HTTP 500 with "BuildError: No output target found")
 - Removed template-boilerplate tests that failed on every CKAN version; added tests for the plugin, helpers and restricted access logic
 - Removed deprecated `h.popular` helper call from resource template that caused a crash when a restricted resource was rendered
 - Composite repeating display crash when `form_blanks` is not defined

@@ -1,5 +1,6 @@
 spatial_form_js:
   filters: rjsmin
+  output: ckanext-theme-sddi/%(version)s_spatial_form.js
   extra:
     preload:
       - base/main
