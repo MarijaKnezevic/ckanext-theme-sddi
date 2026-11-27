@@ -3,7 +3,7 @@
 
 {% block breadcrumb_content %}
   {% set parent_list =  h.group_tree_crumbs(group_dict.name)  %}
-  <li>{% link_for _('Groups'), 'group.index' %}</li> 
+  <li>{% link_for _('Groups'), named_route='group.index' %}</li> 
   {% for parent_node in parent_list %} 
     <li><a href="{{ parent_node.url }}">{{ parent_node.crumbname }}</a></li>
   {% endfor %} 

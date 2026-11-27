@@ -9,11 +9,22 @@ from ckanext.theme_sddi.logic import restricted_check_user_resource_access
 
 @pytest.mark.ckan_config("ckan.plugins", "theme_sddi")
 @pytest.mark.usefixtures("with_plugins", "clean_db")
-def test_get_names_in_main_category_runs_on_sqlalchemy_2():
-    # Raw SQL strings fail on SQLAlchemy 2.0 (CKAN 2.11+) without text()
+def test_get_names_in_main_category():
+    # Raw SQL strings fail on SQLAlchemy 2.0 (CKAN 2.11+) without text();
+    # the function also used to return None because of a wrong key/join.
+    assert helpers.get_names_in_main_category() is None
+
     parent = factories.Group(name="main-categories")
-    factories.Group(groups=[{"name": parent["name"]}])
-    helpers.get_names_in_main_category()
+    child = factories.Group(groups=[{"name": parent["name"]}])
+    factories.Group()  # not a main category
+
+    assert helpers.get_names_in_main_category() == [child["name"]]
+
+
+def test_markdown_allows_img_size():
+    html = helpers.render_markdown('<img src="x.png" width="10">',
+                                   allow_html=False)
+    assert 'width="10"' in html
 
 
 @pytest.mark.ckan_config("ckan.plugins", "theme_sddi")

@@ -93,12 +93,26 @@ class ThemeSddiPlugin(plugins.SingletonPlugin, DefaultTranslation):
     plugins.implements(plugins.IFacets, inherit=True)
     plugins.implements(plugins.ITranslation)
     plugins.implements(plugins.IBlueprint)
+    plugins.implements(plugins.IConfigDeclaration)
 
     # IConfigurer
     def update_config(self, config_):
         tk.add_template_directory(config_, "templates")
         tk.add_public_directory(config_, "public")
         tk.add_resource("assets", "theme_sddi")
+
+    # IConfigDeclaration
+    def declare_config_options(self, declaration, key):
+        """Declare the options this theme uses, so CKAN does not warn about
+        undeclared config options at startup (CKAN 2.10+)."""
+        declaration.annotate("ckanext-theme-sddi")
+        # Editable in the sysadmin config page (see update_config_schema)
+        declaration.declare(key.ckan.site_intro_paragraph, "")
+        declaration.declare(key.ckan.background_image, "")
+        declaration.declare(key.image_upload, "")
+        declaration.declare(key.clear_image_upload, "")
+        # JSON file with the initial groups/organizations (theme-sddi init_data)
+        declaration.declare(key.ckanext.theme_sddi.init_data, "")
 
     # IBlueprint
     def get_blueprint(self):

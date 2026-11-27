@@ -30,8 +30,17 @@ For releases `< 1.0.0` minor version steps may indicate breaking changes too.
 - Upload buttons use the new `sddi_uploads_enabled(object_type)` helper, which avoids the `h.uploads_enabled must be called with object_type` warning on CKAN 2.12
 - The "SDDI resource/new" request checks are logged at debug level instead of as warnings on every POST
 - The group page shows the group hierarchy below the description (it read `c.group_dict`, which is no longer set)
+- `bleach` is now an install requirement (`setup.cfg`, `requirements.txt`); CKAN 2.12 no longer installs it. The unused `lucparser` requirement was removed
+- Templates use `link_for ..., named_route='...'`; a positional route name is ignored by CKAN 2.12
+- The homepage featured groups show only the groups inside `main-categories` (the filter never worked before); featured organizations are not filtered
+- The init data option is `ckanext.theme_sddi.init_data`, as documented in the README; the old `ckanext.theme-sddi.init_data` is still read
+- `ckan.site_intro_paragraph`, `ckan.background_image`, `image_upload`, `clear_image_upload` and `ckanext.theme_sddi.init_data` are declared, so CKAN no longer warns about undeclared options at startup
 
 ### Fixed
+- CKAN 2.12 did not start: `ModuleNotFoundError: No module named 'bleach'`, and `AttributeError: 'set' object has no attribute 'extend'` (markdown attribute allowlist values are sets in CKAN 2.12)
+- The "Request Access" page returned HTTP 500 on CKAN 2.12 (`BuildError` for `restricted.restricted_request_access`) because its breadcrumb links pointed to the current page
+- "Trying to include unknown asset: theme_sddi/add_dataset_dropdown_js": the add-dataset dropdown script is inline, so the `{% asset %}` line was removed
+- `get_names_in_main_category()` always returned `None` (results stored under `name`, read from `names`; the query also selected the parents of `main-categories` instead of its children)
 - Homepage featured groups/organizations failed on SQLAlchemy 2.0 (CKAN 2.11+): raw SQL is now wrapped in `text()` and uses a bind parameter
 - The "Request Access" page failed with a template syntax error (missing quote in the breadcrumb link)
 - Group tree links used the non-existent `group_read` endpoint

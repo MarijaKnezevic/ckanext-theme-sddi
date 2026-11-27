@@ -115,16 +115,15 @@ def get_group_image(group_id):
 def get_recently_modified_group(_type):
     num = int(tk.config.get("ckanext.grouphierachy.homepage.group_show", 4))
 
-    allowed_groups = get_names_in_main_category()
+    data_dict = {"type": _type, "sort": "package_count"}
+    if _type == "group":
+        # Featured groups: only the main categories (organizations are not
+        # members of "main-categories", so they are not filtered)
+        allowed_groups = get_names_in_main_category()
+        if allowed_groups:
+            data_dict["groups"] = allowed_groups
     action = f"{_type}_list"
-    groups = tk.get_action(action)(
-        {},
-        {
-            "type": _type,
-            "sort": "package_count",
-            "groups": allowed_groups,
-        },
-    )
+    groups = tk.get_action(action)({}, data_dict)
 
     sorted_groups = []
     _groups = []
@@ -143,11 +142,17 @@ def get_recently_modified_group(_type):
 
 
 def get_init_data():
-    # ckanext.theme-sddi.init_data = example.json
+    # ckanext.theme_sddi.init_data = example.json
     # make sure the .json file is inside theme-sddi directory,
     # otherwise it won't work
     # if the .json file is not set in the .ini it would fall to the default one
-    filepath = tk.config.get("ckanext.theme-sddi.init_data", "init_data.json")
+    # (the old key ckanext.theme-sddi.init_data is still read for existing
+    # configurations)
+    filepath = (
+        tk.config.get("ckanext.theme_sddi.init_data")
+        or tk.config.get("ckanext.theme-sddi.init_data")
+        or "init_data.json"
+    )
 
     if tk.h.is_url(filepath):
         url = filepath
@@ -168,28 +173,24 @@ def get_init_data():
 
 
 def get_names_in_main_category():
-    # SQLAlchemy 2.0 (CKAN 2.11+) needs text() for raw SQL
-    session = model.Session
-    query = session.execute(
-        sa.text("SELECT id from \"group\" where name='main-categories'")
-    )
-    result = query.scalar()
+    """Names of the active groups inside the "main-categories" group.
 
-    query = session.execute(
+    Returns None if there is no such group or it has no children.
+    """
+    # SQLAlchemy 2.0 (CKAN 2.11+) needs text() for raw SQL.
+    # A child group is stored as member(group_id=<parent>, table_id=<child>).
+    query = model.Session.execute(
         sa.text(
-            'select name from "group" INNER JOIN member '
-            'on "group".id=member.group_id where member.table_id=:table_id'
-        ),
-        {"table_id": result},
+            'SELECT child.name FROM "group" child '
+            'JOIN member m ON m.table_id = child.id '
+            'JOIN "group" parent ON parent.id = m.group_id '
+            "WHERE parent.name = 'main-categories' "
+            "AND m.table_name = 'group' AND m.state = 'active' "
+            "AND child.state = 'active'"
+        )
     )
-    resultproxy = query.fetchall()
-
-    data_dict = {}
-    for rowproxy in resultproxy:
-        group_name = rowproxy[0]
-        data_dict.setdefault("name", []).append(group_name)
-
-    return data_dict.get("names")
+    names = [row[0] for row in query.fetchall()]
+    return names or None
 
 
 def is_github_url(url):
@@ -199,7 +200,9 @@ def is_github_url(url):
 
 
 _SDDI_MARKDOWN_ATTRIBUTES = copy.deepcopy(MARKDOWN_ATTRIBUTES)
-_SDDI_MARKDOWN_ATTRIBUTES.setdefault('img', []).extend(['width', 'height', 'style'])
+# Values are lists up to CKAN 2.11 and sets in CKAN 2.12
+_SDDI_MARKDOWN_ATTRIBUTES['img'] = list(
+    _SDDI_MARKDOWN_ATTRIBUTES.get('img', [])) + ['width', 'height', 'style']
 
 
 def render_markdown(data, auto_link=True, allow_html=False):
